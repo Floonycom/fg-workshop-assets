@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Équipe d'agents Prospect Finder</title>
+<meta name="claude:search" content="Page interactive et animée qui montre une équipe de 5 agents IA (Prospect Finder Crew) organisés en hiérarchie. Un clic sur un agent affiche son rôle, sa mission, où elle commence et s'arrête, ce qu'il attend des autres, et ses guardrails. Un bouton rejoue le flux de données. Style éditorial crème, encre, rouge, turquoise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@500&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F4F0E6;--ink:#161412;--red:#E7343F;--teal:#046A73;--acid:#D9E021;--mute:#6b645b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Public Sans',system-ui,sans-serif;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,5vw,52px);margin:6px 0 4px;line-height:1.05}
+.sub{font-family:'Caveat',cursive;font-size:24px;color:var(--mute);margin:0 0 18px}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+button.play{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
+button.play:hover{background:var(--teal)}
+.hint{font-size:13px;color:var(--mute)}
+</style>
+<div class="wrap">
+  <div class="tag">Cas réel · 5 agents, 1 mission</div>
+  <h1>Prospect Finder Crew</h1>
+  <p class="sub">clique sur un agent : où commence sa mission, où elle s'arrête</p>
+  <div class="top"><button class="play" id="play">▶ Rejouer le flux</button><span class="hint">Chiffres = exemple illustratif (100 → 45 prospects)</span></div>
+
+<style>
+.tree{position:relative;margin-top:18px}
+.node-top{display:flex;flex-direction:column;align-items:center;gap:0}
+.box{border:2px solid var(--ink);border-radius:16px;padding:12px 18px;background:#fff;text-align:center;min-width:240px}
+.box b{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;display:block}
+.box small{font-size:13px;color:var(--mute)}
+.box.mission{background:var(--ink);color:var(--paper)}
+.box.mission small{color:#cfc8ba}
+.box.crew{border-color:var(--teal);background:#e6f0ee}
+.vline{width:2px;height:22px;background:var(--ink)}
+.bar{height:2px;background:var(--ink);margin:0 10%}
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:0;position:relative}
+.agents::before{content:"";position:absolute;top:-1px;left:10%;right:10%;height:2px;background:var(--ink)}
+.slot{position:relative;padding-top:22px}
+.slot::before{content:"";position:absolute;top:0;left:50%;width:2px;height:22px;background:var(--ink)}
+.agent{width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;position:relative}
+.agent:hover{transform:translateY(-3px);box-shadow:4px 4px 0 var(--ink)}
+.agent[aria-pressed="true"]{background:var(--acid);box-shadow:4px 4px 0 var(--ink)}
+.agent .n{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal)}
+.agent b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;display:block;line-height:1.1;margin:4px 0}
+.agent .verb{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--ink);color:var(--paper);display:inline-block;padding:2px 8px;border-radius:999px}
+.agent .cnt{display:block;margin-top:8px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;color:var(--teal);min-height:32px}
+.agent.pulse{animation:pulse .7s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(4,106,115,.7)}100%{box-shadow:0 0 0 18px rgba(4,106,115,0)}}
+.wait{font-size:12px;color:var(--mute);margin-top:4px}
+.arrow{position:absolute;right:-16px;top:58%;font-size:20px;color:var(--teal);z-index:2}
+@media(max-width:860px){.agents{grid-template-columns:1fr}.agents::before,.slot::before,.arrow{display:none}.slot{padding-top:0}}
+</style>
+  <div class="tree">
+    <div class="node-top">
+      <div class="box mission"><b>Vous : la mission</b><small>« Trouver 50 prospects qualifiés dans une zone géographique »<br>Input : restaurants à Bordeaux, max 50 résultats</small></div>
+      <div class="vline"></div>
+      <div class="box crew"><b>La Crew</b><small>donne la mission, passe le résultat d'un agent au suivant</small></div>
+      <div class="vline"></div>
+    </div>
+    <div class="agents" id="agents"></div>
+  </div>
+
+<style>
+.panel{margin-top:26px;border:2px solid var(--ink);border-radius:20px;background:#fff;padding:22px 24px;min-height:260px}
+.panel h2{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;margin:2px 0 2px}
+.panel .role{color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{border-radius:14px;padding:14px 16px;background:var(--paper)}
+.card h3{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:var(--teal)}
+.card ul{margin:0;padding-left:18px}
+.card.guard{background:#fde9ea}
+.card.guard h3{color:var(--red)}
+.card.guard li{color:#7d1219}
+.card.limit{background:#e6f0ee}
+.card.tools{background:#f3f6c9}
+.empty{color:var(--mute);font-family:'Caveat',cursive;font-size:26px;text-align:center;padding:60px 0}
+.legend{margin-top:12px;font-size:13px;color:var(--mute)}
+</style>
+  <div class="panel" id="panel"><div class="empty">↑ clique sur un agent pour voir sa mission, ses limites et ses guardrails</div></div>
+  <p class="legend">Un agent = un cerveau (le modèle) + des consignes + des outils + une base de connaissances. Idée clé : chaque agent a un seul métier. Il ne démarre que quand le précédent a livré, et il s'arrête avant le travail du suivant. À chaque étape, les données sont plus propres.</p>
+</div>
+
+<script>
+var A=[
+{n:"AGENT 1/5",name:"Web Researcher",verb:"Chercher",role:"Web Research Specialist",
+ goal:"Trouver {target_type} dans {zone} via recherche web réelle",
+ starts:"Dès que la Crew lui donne la mission (type de cible + zone). Il n'attend personne.",
+ stops:"Dès qu'il a remis sa liste brute. Il ne vérifie rien : c'est le travail du Link Verifier.",
+ waits:"Rien : c'est le premier de la chaîne.",gives:"Liste brute de 100 résultats → Link Verifier",
+ how:["« {target_type} {zone} »","« annuaire {target_type} {zone} »","« {target_type} près de {zone} »"],howT:"Base de connaissances : stratégies de recherche",tools:["Serper API","DuckDuckGo","Google Search"],
+ guard:["JAMAIS inventer d'URL","JAMAIS inventer d'adresse","JAMAIS inventer d'email","Si moins de résultats → OK, qualité > quantité"],cnt:"100"},
+{n:"AGENT 2/5",name:"Link Verifier",verb:"Vérifier",role:"Link Verification Expert",
+ goal:"Vérifier que chaque URL est active et accessible",
+ starts:"Quand le Web Researcher a livré sa liste.",
+ stops:"Dès que chaque site est testé. Il ne cherche pas de contacts : c'est le travail du Contact Extractor.",
+ waits:"Le résultat du Web Researcher (liste brute).",gives:"80 prospects avec sites vérifiés → Contact Extractor",
+ how:["HTTP 200 ? → OK","Redirect ? → utiliser l'URL finale","Timeout ? → éliminer","404/503 ? → éliminer"],howT:"Base de connaissances : aucune. Règles codées dans le prompt",tools:["Requêtes HTTP (statut)","Test de redirection (301/302)","Timeout checker"],
+ guard:["Zéro tolérance pour les liens morts","Mieux vaut 20 sites qui marchent que 50 morts"],cnt:"80"},
+{n:"AGENT 3/5",name:"Contact Extractor",verb:"Extraire",role:"Contact Extraction Specialist",
+ goal:"Extraire emails et LinkedIn RÉELS depuis les sites vérifiés",
+ starts:"Quand le Link Verifier a validé les sites.",
+ stops:"Dès que les contacts sont extraits (ou « NO CONTACT FOUND »). Il ne juge pas la zone : c'est le travail du Geographic Qualifier.",
+ waits:"Les sites vérifiés du Link Verifier.",gives:"60 prospects avec contacts extraits → Geographic Qualifier",
+ how:["Emails : prenom.nom@ > contact@ > info@","LinkedIn : Gérant/Directeur > Community Manager > Event Manager > Staff","Score qualité contact : 10 = parfait, 1 = faible"],howT:"Base de connaissances : hiérarchie des contacts",tools:["Scraper web (/contact, /about, /team, /equipe)","Extracteur d'emails (mailto:, regex)","Recherche LinkedIn via recherche web"],
+ guard:["JAMAIS inventer d'email","JAMAIS inventer de profil LinkedIn","Si pas trouvé → « NO CONTACT FOUND »"],cnt:"60"},
+{n:"AGENT 4/5",name:"Geographic Qualifier",verb:"Qualifier",role:"Geographic & Business Qualifier",
+ goal:"Valider que chaque prospect est dans la zone cible",
+ starts:"Quand le Contact Extractor a livré ses contacts.",
+ stops:"Dès que chaque prospect est classé dans ou hors zone. Il n'écrit rien dans la base : c'est le travail de l'Airtable Saver.",
+ waits:"Les prospects avec contacts du Contact Extractor.",gives:"50 prospects qualifiés géographiquement → Airtable Saver",
+ how:["33 Gironde (Bordeaux) → Phase 1 HIGH","64 Pyrénées-Atlantiques → Phase 2 MEDIUM","Reste région → Phase 3 LOWER"],howT:"Base de connaissances : référentiel Nouvelle-Aquitaine (12 départements, 3 phases)",tools:["Extraction des codes postaux","Calcul de distances"],
+ guard:["Hors zone → ÉLIMINER","Adresse ambiguë → « needs verification »"],cnt:"50"},
+{n:"AGENT 5/5",name:"Airtable Saver",verb:"Sauvegarder",role:"Airtable Data Manager",
+ goal:"Sauvegarder UNIQUEMENT les prospects 100% qualifiés",
+ starts:"Quand le Geographic Qualifier a livré les prospects en zone.",
+ stops:"Une fois les fiches propres enregistrées et le rapport final remis à la Crew. Rien après lui.",
+ waits:"Les prospects qualifiés du Geographic Qualifier.",gives:"45 prospects uniques dans Airtable → rapport final",
+ how:["✅ Nom non vide","✅ Site vérifié (200)","✅ Adresse en zone","✅ Pas de doublon"],howT:"Base de connaissances : checklist qualité (7 critères, extrait)",tools:["API Airtable : create, search, upsert"],
+ guard:["JAMAIS sauver de données incomplètes","JAMAIS sauver de doublons","Vérifier AVANT de sauver"],cnt:"45"}
+];
+var wrap=document.getElementById('agents'),panel=document.getElementById('panel');
+function li(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+A.forEach(function(a,i){
+  var s=document.createElement('div');s.className='slot';
+  s.innerHTML='<button class="agent" aria-pressed="false" data-i="'+i+'"><span class="n">'+a.n+'</span><b>'+a.name+'</b><span class="verb">'+a.verb+'</span><span class="cnt" id="c'+i+'"></span><div class="wait">'+(i?'attend l’agent '+i:'démarre en premier')+'</div></button>'+(i<4?'<span class="arrow">→</span>':'');
+  wrap.appendChild(s);
+  s.querySelector('button').addEventListener('click',function(){show(i)});
+});
+function show(i){
+  var a=A[i];
+  [].forEach.call(document.querySelectorAll('.agent'),function(b,k){b.setAttribute('aria-pressed',k===i)});
+  panel.innerHTML='<div class="tag">'+a.n+' · '+a.verb+'</div><h2>'+a.name+'</h2><p class="role">'+a.role+' — <b>Objectif :</b> '+a.goal+'</p>'+
+  '<div class="grid">'+
+  '<div class="card"><h3>Où sa mission commence</h3>'+a.starts+'<br><br><b>Il attend :</b> '+a.waits+'</div>'+
+  '<div class="card limit"><h3>Où elle s’arrête</h3>'+a.stops+'<br><br><b>Il livre :</b> '+a.gives+'</div>'+
+  '<div class="card tools"><h3>Outils et connecteurs</h3>'+li(a.tools)+'</div>'+'<div class="card"><h3>'+a.howT+'</h3>'+li(a.how)+'</div>'+
+  '<div class="card guard"><h3>Guardrails</h3>'+li(a.guard)+'</div></div>';
+}
+var running=false;
+function play(){
+  if(running)return;running=true;
+  A.forEach(function(a,i){document.getElementById('c'+i).textContent=''});
+  var btns=document.querySelectorAll('.agent');
+  A.forEach(function(a,i){
+    setTimeout(function(){
+      var b=btns[i];b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
+      document.getElementById('c'+i).textContent=a.cnt;
+      show(i);
+      if(i===4)setTimeout(function(){running=false},900);
+    },i*1400);
+  });
+}
+document.getElementById('play').addEventListener('click',play);
+</script>
+</body>
+</html>
